@@ -4,9 +4,9 @@
   "private": true,
   "description": "Simulador visual y estimador de costos de obra civil (MVP: Carreteras)",
   "scripts": {
-    "dev": "pnpm --parallel --filter \"@obrasim/api\" --filter \"@obrasim/web\" dev",
-    "dev:api": "pnpm --filter @obrasim/api dev",
-    "dev:web": "pnpm --filter @obrasim/web dev",
+    "dev": "pnpm --filter @obrasim/core build && pnpm --parallel --filter \"@obrasim/api\" --filter \"@obrasim/web\" dev",
+    "dev:api": "pnpm --filter @obrasim/core build && pnpm --filter @obrasim/api dev",
+    "dev:web": "pnpm --filter @obrasim/core build && pnpm --filter @obrasim/web dev",
     "build": "pnpm --filter @obrasim/core build && pnpm --filter @obrasim/api build && pnpm --filter @obrasim/web build",
     "test": "pnpm --filter @obrasim/core test && pnpm --filter @obrasim/api test",
     "typecheck": "pnpm -r typecheck",
