@@ -28,39 +28,28 @@ function buildMapStyle(mode: MapStyleMode, terrain3D: boolean): StyleSpecificati
       ],
       tileSize: 256,
       maxzoom: 18,
-      attribution: 'Imágenes satelitales © Esri, Maxar, Earthstar Geographics',
+      attribution: 'Imágenes satelitales © Esri, Maxar',
     };
-    sources['esri-labels'] = {
-      type: 'raster',
-      tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-      ],
-      tileSize: 256,
-      maxzoom: 18,
-    };
-    layers.push(
-      { id: 'bg-sat', type: 'raster', source: 'esri-satellite' },
-      { id: 'bg-labels', type: 'raster', source: 'esri-labels', paint: { 'raster-opacity': 0.9 } },
-    );
+    layers.push({ id: 'bg-sat', type: 'raster', source: 'esri-satellite' });
   } else if (mode === 'topo') {
     sources['opentopo'] = {
       type: 'raster',
       tiles: ['https://tile.opentopomap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
       maxzoom: 17,
-      attribution: 'Mapa topográfico © OpenTopoMap (CC-BY-SA), SRTM',
+      attribution: 'Mapa topográfico © OpenTopoMap (CC-BY-SA)',
     };
     layers.push({ id: 'bg-topo', type: 'raster', source: 'opentopo' });
   } else {
     sources['carto-voyager'] = {
       type: 'raster',
       tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
       ],
       tileSize: 256,
       maxzoom: 19,
-      attribution: '© OpenStreetMap contributors, © CARTO',
+      attribution: '© OpenStreetMap, © CARTO',
     };
     layers.push({ id: 'bg-streets', type: 'raster', source: 'carto-voyager' });
   }
@@ -145,16 +134,19 @@ export const RoadMapCanvas: React.FC = () => {
       container: containerRef.current,
       style: buildMapStyle(mapStyle, terrain3D),
       center: [-100.535, 20.772], // Querétaro -> San Miguel corridor, México
-      zoom: 11.2,
+      zoom: 11.0,
       pitch: terrain3D ? 52 : 0,
       bearing: 0,
+      maxTileCacheSize: 40,
+      fadeDuration: 120,
       attributionControl: { compact: true },
     });
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-right');
 
-    map.on('load', () => {
+    // style.load fires immediately without blocking on slow satellite tiles
+    map.on('style.load', () => {
       setMapReady(true);
     });
 
@@ -167,13 +159,16 @@ export const RoadMapCanvas: React.FC = () => {
       }
     });
 
+    let rafId = 0;
     const resizeObserver = new ResizeObserver(() => {
-      map.resize();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => map.resize());
     });
     resizeObserver.observe(containerRef.current);
 
     mapRef.current = map;
     return () => {
+      cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];

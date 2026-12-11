@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BarChart3, Hammer, Map as MapIcon, SlidersHorizontal } from 'lucide-react';
 import { useSimulatorStore } from './store/useSimulatorStore';
 import { TopHeader } from './features/scenarios/TopHeader';
-import { RoadMapCanvas } from './features/map/RoadMapCanvas';
 import { RouteEditorPanel } from './features/workbench/RouteEditorPanel';
 import { ResourceCatalogPanel } from './features/workbench/ResourceCatalogPanel';
 import { LiveEstimatorPanel } from './features/estimator/LiveEstimatorPanel';
 import { ScenarioCompareModal } from './features/scenarios/ScenarioCompareModal';
+
+const RoadMapCanvas = lazy(() =>
+  import('./features/map/RoadMapCanvas').then((m) => ({ default: m.RoadMapCanvas })),
+);
 
 type MobilePane = 'map' | 'editor' | 'estimator';
 
@@ -51,9 +54,28 @@ export const App: React.FC = () => {
           {leftTab === 'route' ? <RouteEditorPanel /> : <ResourceCatalogPanel />}
         </aside>
 
-        {/* Centerpiece: Real Interactive Geographic Map */}
+        {/* Centerpiece: Real Interactive Geographic Map (lazy-loaded so UI appears instantly) */}
         <section className="map-section" aria-label="Mapa geográfico interactivo de obra">
-          <RoadMapCanvas />
+          <Suspense
+            fallback={
+              <div
+                className="map-stage"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 10,
+                  color: '#334155',
+                }}
+              >
+                <div className="boot-spinner" />
+                <div style={{ fontSize: 13, fontWeight: 700 }}>Cargando mapa satelital...</div>
+              </div>
+            }
+          >
+            <RoadMapCanvas />
+          </Suspense>
         </section>
 
         {/* Right Always-Visible Live Estimator */}
