@@ -1,0 +1,24 @@
+{
+  "name": "construction-simulation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador visual y estimador de costos de obra civil (MVP: Carreteras)",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@obrasim/api\" --filter \"@obrasim/web\" dev",
+    "dev:api": "pnpm --filter @obrasim/api dev",
+    "dev:web": "pnpm --filter @obrasim/web dev",
+    "build": "pnpm --filter @obrasim/core build && pnpm --filter @obrasim/api build && pnpm --filter @obrasim/web build",
+    "test": "pnpm --filter @obrasim/core test && pnpm --filter @obrasim/api test",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

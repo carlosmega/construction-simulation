@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: obrasim-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: obrasim
+      POSTGRES_PASSWORD: obrasim_dev_password
+      POSTGRES_DB: obrasim
+    ports:
+      - "5432:5432"
+    volumes:
+      - obrasim_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U obrasim -d obrasim"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  obrasim_pgdata:
