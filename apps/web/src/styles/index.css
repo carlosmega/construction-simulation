@@ -1217,9 +1217,123 @@ body,
   }
 }
 
-/* Responsive breakpoint */
+/* Responsive breakpoints */
+.mobile-bottom-nav {
+  display: none;
+}
+
+.map-section {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
 @media (max-width: 1400px) {
   .workspace-body {
     grid-template-columns: 325px 1fr 335px;
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .brand-sub,
+  .storage-chip {
+    display: none;
+  }
+
+  .topbar-center {
+    order: 3;
+    max-width: 100%;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .scenario-select-wrap {
+    max-width: none;
+  }
+
+  .workspace-body {
+    display: block;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .workspace-body .dock-left,
+  .workspace-body .map-section,
+  .workspace-body .dock-right {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .workspace-body.mobile-pane-map .dock-left,
+  .workspace-body.mobile-pane-map .dock-right {
+    display: none;
+  }
+
+  .workspace-body.mobile-pane-editor .map-section,
+  .workspace-body.mobile-pane-editor .dock-right {
+    display: none;
+  }
+
+  .workspace-body.mobile-pane-estimator .dock-left,
+  .workspace-body.mobile-pane-estimator .map-section {
+    display: none;
+  }
+
+  .map-overlay-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .map-pill-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--bg-surface-solid);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    gap: 6px;
+    z-index: 30;
+  }
+
+  .mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-nav-btn.active {
+    background: var(--accent-slate);
+    color: #ffffff;
+  }
+
+  .compare-kpi-grid {
+    grid-template-columns: 1fr;
   }
 }

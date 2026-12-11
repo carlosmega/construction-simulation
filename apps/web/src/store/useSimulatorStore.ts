@@ -295,6 +295,24 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
 
   initialize: async () => {
     set({ isLoading: true });
+    if (import.meta.env.VITE_STATIC_MODE === 'true') {
+      const savedLocal = loadLocalProjects();
+      const projects = savedLocal ?? [createDefaultRoadProject()];
+      const activeProject = projects[0]!;
+      const activeScenario = activeProject.scenarios[0]!;
+      set({
+        isLoading: false,
+        storageMode: 'offline',
+        catalog: fallbackCatalog,
+        projects,
+        activeProjectId: activeProject.id,
+        activeScenarioId: activeScenario.id,
+        selectedSegmentId: activeScenario.segments[0]?.id ?? null,
+        simulation: evaluateLocally(fallbackCatalog, activeScenario),
+        hasUnsavedChanges: false,
+      });
+      return;
+    }
     try {
       const [health, catalog, projectsRes] = await Promise.all([
         apiClient.getHealth(),

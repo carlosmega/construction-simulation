@@ -38,6 +38,7 @@ jobs:
       - name: Build core engine & web app
         env:
           VITE_BASE_PATH: /construction-simulation/
+          VITE_STATIC_MODE: 'true'
         run: |
           pnpm --filter @obrasim/core build
           pnpm --filter @obrasim/web build

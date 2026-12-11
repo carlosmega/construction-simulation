@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Hammer, Map as MapIcon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BarChart3, Hammer, Map as MapIcon, SlidersHorizontal } from 'lucide-react';
 import { useSimulatorStore } from './store/useSimulatorStore';
 import { TopHeader } from './features/scenarios/TopHeader';
 import { RoadMapCanvas } from './features/map/RoadMapCanvas';
@@ -8,8 +8,11 @@ import { ResourceCatalogPanel } from './features/workbench/ResourceCatalogPanel'
 import { LiveEstimatorPanel } from './features/estimator/LiveEstimatorPanel';
 import { ScenarioCompareModal } from './features/scenarios/ScenarioCompareModal';
 
+type MobilePane = 'map' | 'editor' | 'estimator';
+
 export const App: React.FC = () => {
   const { initialize, leftTab, setLeftTab, toast } = useSimulatorStore();
+  const [mobilePane, setMobilePane] = useState<MobilePane>('map');
 
   useEffect(() => {
     void initialize();
@@ -19,7 +22,7 @@ export const App: React.FC = () => {
     <div className="app-shell">
       <TopHeader />
 
-      <main className="workspace-body">
+      <main className={`workspace-body mobile-pane-${mobilePane}`}>
         {/* Left Workbench: Route/Segments & MXN Resource Catalog */}
         <aside className="dock-panel dock-left" aria-label="Editor de trazo y catálogo">
           <div className="panel-tabs" role="tablist">
@@ -49,7 +52,7 @@ export const App: React.FC = () => {
         </aside>
 
         {/* Centerpiece: Real Interactive Geographic Map */}
-        <section aria-label="Mapa geográfico interactivo de obra">
+        <section className="map-section" aria-label="Mapa geográfico interactivo de obra">
           <RoadMapCanvas />
         </section>
 
@@ -58,6 +61,34 @@ export const App: React.FC = () => {
           <LiveEstimatorPanel />
         </aside>
       </main>
+
+      {/* Mobile / Narrow-Screen Bottom Navigation */}
+      <nav className="mobile-bottom-nav" aria-label="Navegación móvil">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'map' ? 'active' : ''}`}
+          onClick={() => setMobilePane('map')}
+        >
+          <MapIcon size={16} />
+          <span>Mapa</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'editor' ? 'active' : ''}`}
+          onClick={() => setMobilePane('editor')}
+        >
+          <SlidersHorizontal size={16} />
+          <span>Trazo y Catálogo</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${mobilePane === 'estimator' ? 'active' : ''}`}
+          onClick={() => setMobilePane('estimator')}
+        >
+          <BarChart3 size={16} />
+          <span>Presupuesto MXN</span>
+        </button>
+      </nav>
 
       <ScenarioCompareModal />
 
