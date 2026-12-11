@@ -105,23 +105,23 @@ export const TopHeader: React.FC = () => {
                 ? 'Conectado a Fastify + PostgreSQL 16 (Optimistic Locking)'
                 : storageMode === 'memory'
                   ? 'API Fastify en modo memoria'
-                  : 'Cálculo local activo'
+                  : 'Modo web autónomo: cálculo en vivo y guardado en tu navegador'
             }
           >
-            <span className={`storage-dot ${storageMode === 'offline' ? 'offline' : ''}`} />
+            <span className="storage-dot" />
             <Database size={12} />
             {storageMode === 'postgres'
               ? 'PostgreSQL'
               : storageMode === 'memory'
                 ? 'API Memoria'
-                : 'Local'}
+                : 'Navegador'}
           </span>
 
           <button
             type="button"
             className={`btn ${hasUnsavedChanges ? 'btn-amber' : 'btn-primary'}`}
             onClick={() => void saveActiveScenario()}
-            disabled={isSaving || storageMode === 'offline'}
+            disabled={isSaving}
             id="btn-save-scenario"
           >
             <Save size={14} />

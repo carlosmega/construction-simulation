@@ -231,6 +231,27 @@ function mutateActiveScenario(
   };
 }
 
+const LOCAL_STORAGE_KEY = 'obrasim:projects:v1';
+
+function loadLocalProjects(): Project[] | null {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Project[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLocalProjects(projects: Project[]): void {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(projects));
+  } catch {
+    // ignore quota errors
+  }
+}
+
 export const useSimulatorStore = create<SimulatorState>((set, get) => ({
   isLoading: true,
   isSaving: false,
@@ -299,14 +320,16 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
         hasUnsavedChanges: false,
       });
     } catch {
-      const defaultProj = createDefaultRoadProject();
-      const activeScenario = defaultProj.scenarios[0]!;
+      const savedLocal = loadLocalProjects();
+      const projects = savedLocal ?? [createDefaultRoadProject()];
+      const activeProject = projects[0]!;
+      const activeScenario = activeProject.scenarios[0]!;
       set({
         isLoading: false,
         storageMode: 'offline',
         catalog: fallbackCatalog,
-        projects: [defaultProj],
-        activeProjectId: defaultProj.id,
+        projects,
+        activeProjectId: activeProject.id,
         activeScenarioId: activeScenario.id,
         selectedSegmentId: activeScenario.segments[0]?.id ?? null,
         simulation: evaluateLocally(fallbackCatalog, activeScenario),
@@ -669,6 +692,26 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
       state.activeScenarioId,
     );
     if (!scen) return;
+
+    if (state.storageMode === 'offline') {
+      const bumped = state.projects.map((p) =>
+        p.id !== state.activeProjectId
+          ? p
+          : {
+              ...p,
+              scenarios: p.scenarios.map((sc) =>
+                sc.id === scen.id
+                  ? { ...sc, version: sc.version + 1, updatedAt: new Date().toISOString() }
+                  : sc,
+              ),
+            },
+      );
+      saveLocalProjects(bumped);
+      set({ projects: bumped, hasUnsavedChanges: false });
+      get().showToast('success', `Escenario guardado (v${scen.version + 1}) en este navegador.`);
+      return;
+    }
+
     set({ isSaving: true });
     try {
       const { scenario: saved, simulation } = await apiClient.updateScenario(scen.id, {
@@ -714,8 +757,33 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
     );
     if (!scen) return;
 
+    if (state.storageMode === 'offline') {
+      const cloned: Scenario = {
+        ...structuredClone(scen),
+        id: makeUid('scen'),
+        name: newName,
+        isBaseline: false,
+        version: 1,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      const nextProjects = state.projects.map((p) =>
+        p.id !== state.activeProjectId ? p : { ...p, scenarios: [...p.scenarios, cloned] },
+      );
+      saveLocalProjects(nextProjects);
+      set((s) => ({
+        projects: nextProjects,
+        activeScenarioId: cloned.id,
+        selectedSegmentId: cloned.segments[0]?.id ?? null,
+        simulation: evaluateLocally(s.catalog, cloned),
+        hasUnsavedChanges: false,
+      }));
+      get().showToast('success', `Escenario "${cloned.name}" creado y guardado en tu navegador.`);
+      return;
+    }
+
     // Save pending edits first if dirty so duplicate carries latest state
-    if (state.hasUnsavedChanges && state.storageMode !== 'offline') {
+    if (state.hasUnsavedChanges) {
       await get().saveActiveScenario();
     }
 
@@ -735,7 +803,6 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
       }));
       get().showToast('success', `Escenario "${created.name}" creado y activo.`);
     } catch {
-      // Offline fallback duplication
       const cloned: Scenario = {
         ...structuredClone(scen),
         id: makeUid('scen'),
@@ -743,10 +810,12 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
         isBaseline: false,
         version: 1,
       };
+      const nextProjects = state.projects.map((p) =>
+        p.id !== state.activeProjectId ? p : { ...p, scenarios: [...p.scenarios, cloned] },
+      );
+      saveLocalProjects(nextProjects);
       set((s) => ({
-        projects: s.projects.map((p) =>
-          p.id !== s.activeProjectId ? p : { ...p, scenarios: [...p.scenarios, cloned] },
-        ),
+        projects: nextProjects,
         activeScenarioId: cloned.id,
         simulation: evaluateLocally(s.catalog, cloned),
       }));
@@ -760,17 +829,23 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => ({
       state.showToast('error', 'No puedes eliminar el único escenario del proyecto.');
       return;
     }
-    try {
-      await apiClient.deleteScenario(scenarioId);
-    } catch {
-      // ignore if offline
+    if (state.storageMode !== 'offline') {
+      try {
+        await apiClient.deleteScenario(scenarioId);
+      } catch {
+        // ignore if offline
+      }
     }
     const nextScenarios = proj.scenarios.filter((s) => s.id !== scenarioId);
     const nextActive = nextScenarios[0]!;
+    const nextProjects = state.projects.map((p) =>
+      p.id === state.activeProjectId ? { ...p, scenarios: nextScenarios } : p,
+    );
+    if (state.storageMode === 'offline') {
+      saveLocalProjects(nextProjects);
+    }
     set((s) => ({
-      projects: s.projects.map((p) =>
-        p.id === s.activeProjectId ? { ...p, scenarios: nextScenarios } : p,
-      ),
+      projects: nextProjects,
       activeScenarioId: nextActive.id,
       selectedSegmentId: nextActive.segments[0]?.id ?? null,
       simulation: evaluateLocally(s.catalog, nextActive),
