@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "pnpm install",
+  "installCommand": "pnpm install --no-frozen-lockfile",
   "buildCommand": "VITE_BASE_PATH=/ VITE_STATIC_MODE=true pnpm --filter @obrasim/core build && VITE_BASE_PATH=/ VITE_STATIC_MODE=true pnpm --filter @obrasim/web build",
   "outputDirectory": "apps/web/dist"
 }

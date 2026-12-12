@@ -2,6 +2,7 @@
   "name": "construction-simulation",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.21.0",
   "description": "Simulador visual y estimador de costos de obra civil (MVP: Carreteras)",
   "scripts": {
     "dev": "pnpm --filter @obrasim/core build && pnpm --parallel --filter \"@obrasim/api\" --filter \"@obrasim/web\" dev",
