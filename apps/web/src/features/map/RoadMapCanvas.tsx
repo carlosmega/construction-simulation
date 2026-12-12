@@ -41,17 +41,14 @@ function buildMapStyle(mode: MapStyleMode, terrain3D: boolean): StyleSpecificati
     };
     layers.push({ id: 'bg-topo', type: 'raster', source: 'opentopo' });
   } else {
-    sources['carto-voyager'] = {
+    sources['osm-streets'] = {
       type: 'raster',
-      tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-      ],
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
       maxzoom: 19,
-      attribution: '© OpenStreetMap, © CARTO',
+      attribution: '© OpenStreetMap contributors',
     };
-    layers.push({ id: 'bg-streets', type: 'raster', source: 'carto-voyager' });
+    layers.push({ id: 'bg-streets', type: 'raster', source: 'osm-streets' });
   }
 
   if (terrain3D) {
